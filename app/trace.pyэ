@@ -1,0 +1,31 @@
+﻿import json
+import time
+import uuid
+from pathlib import Path
+
+TRACE_DIR= Path("/app/traces")
+TRACE_DIR.mkdir(parents=True, exist_ok=True)
+
+class Tracer:
+    def __init__(self, request_id):
+        self.request_id= request_id
+        self.events= []
+        self.start= time.time()
+
+    def add(self, name, data= None):
+        self.events.append({
+            "t": round(time.time() -self.start, 4),
+            "name": name,
+            "data": data or {},
+        })
+
+    def save(self):
+        path= TRACE_DIR / f"{self.request_id}.json"
+        path.write_text(json.dumps({
+            "request_id": self.request_id,
+            "events": self.events,
+        }, ensure_ascii=False, indent=2), encoding= "utf-8")
+        return   str(path)
+
+def new_tracer():
+    return   Tracer(str(uuid.uuid4()))
